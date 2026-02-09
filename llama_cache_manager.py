@@ -3,7 +3,7 @@
 llama-cache-manager.py - Manage llama.cpp cache folder
 
 Usage:
-    python llama-cache-manager.py [-l | --list] [-v | --verbose]
+    python llama_cache_manager.py [-l | --list] [-v | --verbose]
                                   [--clean-complete] [--force] [--dry-run]
 
 Features:
@@ -22,7 +22,7 @@ from collections import defaultdict
 import re
 import argparse
 
-PARTIAL_SUFFIXES = {"incomplete", "part", "tmp", "downloadInProgress", "partial", "etag", "manifest"}
+PARTIAL_SUFFIXES = {"incomplete", "part", "tmp", "downloadInProgress", "partial", "etag"}
 
 
 def human_size(bytes_size: int) -> str:
@@ -86,6 +86,9 @@ def collect_partials(cache_dir: Path, model_data: dict = None, only_complete: bo
         for suf in PARTIAL_SUFFIXES:
             partials.extend(cache_dir.rglob(f"*.{suf}"))
 
+    # Filter out manifest files (these are legitimate metadata, not partials)
+    partials = [p for p in partials if not (p.name.startswith("manifest=") and p.suffix == ".json")]
+    
     return sorted(set(partials))  # dedup
 
 
@@ -161,11 +164,11 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  ./llama-cache-manager.py -l -v                  # list with verbose
-  ./llama-cache-manager.py                        # default list
-  ./llama-cache-manager.py --force                # delete all partials (confirm)
-  ./llama-cache-manager.py --clean-complete       # delete partials for complete models (confirm)
-  ./llama-cache-manager.py --force --dry-run      # preview all deletions
+  ./llama_cache_manager.py -l -v                  # list with verbose
+  ./llama_cache_manager.py                        # default list
+  ./llama_cache_manager.py --force                # delete all partials (confirm)
+  ./llama_cache_manager.py --clean-complete       # delete partials for complete models (confirm)
+  ./llama_cache_manager.py --force --dry-run      # preview all deletions
 """
     )
     parser.add_argument("-l", "--list", action="store_true", help="List models (default)")
